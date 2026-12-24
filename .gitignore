@@ -1,0 +1,7 @@
+__pycache__/
+results.csv
+checks.txt
+*.doc
+*.docx
+*.pdf
+*.zip
