@@ -1,0 +1,14 @@
+[1] 唐朔飞. 计算机组成原理[M]. 3版. 北京: 高等教育出版社, 2020. 第8章第3节.
+https://xuanshu.hep.com.cn/front/book/findBookDetails?bookId=5efe17d8b0b2bda7c523cc43
+
+[2] JIMÉNEZ D A. Lecture 4: Control Hazards[EB/OL]. [2026-12-24].
+https://people.engr.tamu.edu/djimenez/utsa/cs5513/bpred.html
+
+[3] SMITH J E. A study of branch prediction strategies[C]//Proceedings of the 8th Annual Symposium on Computer Architecture. 1981: 135-148.
+https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f03/reading/smith-isca81-bpred.pdf
+
+[4] SPRANGLE E, CHAPPELL R S, ALSUP M, et al. The agree predictor: a mechanism for reducing negative branch history interference[C]//Proceedings of the 24th Annual International Symposium on Computer Architecture. ACM, 1997: 284-291. DOI: 10.1145/264107.264210.
+https://doi.org/10.1145/264107.264210
+
+[5] MIT. Lab 6: RISC-V processor with six-stage pipeline and branch prediction[EB/OL]. 2017[2026-12-24].
+https://csg.csail.mit.edu/6.175/labs/lab6-riscv-pipeline.html

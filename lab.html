@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分支预测对照实验</title>
+<style>
+body{max-width:960px;margin:15px auto;padding:0 15px;font:17px/1.6 SimSun,serif;color:#000;background:white}
+h1{font-size:25px;text-align:center;margin:0 0 12px}form{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;color:black;background:white;border:1px solid black;padding:2px 7px}button{cursor:pointer}button:hover{outline:1px solid}
+table{width:100%;border-collapse:collapse;text-align:center;border-block:2px solid;margin:12px 0}
+th{border-bottom:1px solid}td,th{padding:3px}p{margin:7px 0}h2{font-size:19px;margin:14px 0 3px}#detail{font-size:16px}
+@media(max-width:650px){body, #detail{font-size:14px}form{gap:6px}}
+</style>
+<h1>1 位与 2 位分支预测器对照实验</h1>
+<form>
+<label>冲突对数 m <select id="m"></select></label>
+<label>访问顺序 <select id="order"><option>AB</option><option>BA</option></select></label>
+<label>方向模式 <select id="same"><option>相反</option><option>相同</option></select></label>
+<label>2 位初态 <select id="ini"><option>00</option><option selected>01</option><option>10</option><option>11</option></select></label>
+<button type="button" id="reset">恢复默认</button></form>
+<table><thead><tr><th>预测器</th><th>表项数</th><th>状态存储量</th><th>正确次数</th><th>错误次数</th><th>准确率</th></tr></thead><tbody id="summary"></tbody></table>
+<p id="answer" aria-live="polite"></p>
+<h2>第 0 对分支的状态变化（2 位、64 项）</h2>
+<p>下表仅列预热后第 0 对分支的访问，其余各对不使用这两个分支的表项。T 表示跳转，N 表示不跳转。</p>
+<table><thead><tr><th>次序</th><th>分支</th><th>地址</th><th>表项</th><th>原状态</th><th>预测</th><th>实际</th><th>结果</th><th>新状态</th></tr></thead><tbody id="detail"></tbody></table>
+<button id="more">显示全部 16 步</button>
+<p>共 16 对分支，每对每轮访问 16 次。第 1 轮预热，后 16 轮统计 4096 次。前两行为等存储量比较，后两行为对照。</p>
+<script id="core">
+function run(m,order,same,init,bits,size){
+ const state=Array(size).fill(bits===1?0:init),trace=[]
+ let hit=0
+ const next=bits===1?[[0,1],[0,1]]:[[0,1],[0,2],[1,3],[2,3]]
+ for(let round=0;round<17;round++)for(let t=0;t<8;t++)for(let j=0;j<16;j++){
+   for(const branch of order){
+     const pc=4*(branch==='A'?j:(j+(j<m?64:32)))
+     const idx=(pc>>2)&(size-1),old=state[idx],guess=old>>(bits-1)
+     const y=Number((branch==='A'||same)?t!==7:t===7)
+     state[idx]=next[old][y]
+     if(round>0&&guess===y)hit++
+     if(round===1&&j===0)trace.push([trace.length+1,branch,pc,idx,old.toString(2).padStart(bits,'0'),'NT'[guess],'NT'[y],guess===y?'对':'错',state[idx].toString(2).padStart(bits,'0')])
+   }
+ }
+ return {hit,trace}
+}
+</script><script>
+const $=s=>document.getElementById(s)
+for(let i=0;i<=16;i++)$('m').add(new Option(i,i))
+let all=false
+const row=r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+function update(){
+ const args=[+$('m').value,$('order').value,$('same').selectedIndex,$('ini').selectedIndex]
+ const vals=[[1,128],[2,64],[2,128],[1,64]].map(([b,n])=>[b,n,run(...args,b,n)])
+ $('summary').innerHTML=vals.map(([b,n,r])=>row([b+' 位',n,b*n+' 位',r.hit,4096-r.hit,(r.hit*100/4096).toFixed(2)+'%'])).join('')
+ const diff=(vals[1][2].hit-vals[0][2].hit)*100/4096
+ $('answer').textContent='同为 128 位时，'+(diff===0?'两者准确率相同。':'2 位预测器比 1 位预测器'+(diff>0?'高':'低')+Math.abs(diff).toFixed(2)+' 个百分点。')
+ $('detail').innerHTML=vals[1][2].trace.slice(0,all?16:4).map(row).join('')
+ $('more').textContent=all?'仅显示前 4 步':'显示全部 16 步'
+}
+function reset(){$('m').value='3';$('order').selectedIndex=0;$('same').selectedIndex=0;$('ini').selectedIndex=1;all=false;update()}
+$('more').onclick=()=>{all=!all;update()};$('reset').onclick=reset;document.querySelector('form').onchange=update;reset()
+</script></html>
