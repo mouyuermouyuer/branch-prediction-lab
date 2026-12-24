@@ -2,6 +2,8 @@
 
 这是一个计算机组成原理课程实验。比较 **128 项 × 1 位** 和 **64 项 × 2 位** 两种方向预测表。两者都用 128 位保存状态。表项减半，是否会让不同分支相互干扰？
 
+**[在线运行实验](https://mouyuermouyuer.github.io/branch-prediction-lab/lab.html)** · [论文对应版本](https://github.com/mouyuermouyuer/branch-prediction-lab/tree/53759c963576293393400e2ee4ec27fe2a67988e)
+
 ## 用浏览器验证一次
 
 [下载实验包](https://github.com/mouyuermouyuer/branch-prediction-lab/archive/refs/heads/main.zip) 并解压，用浏览器打开 [lab.html](lab.html)。无需联网。点击“恢复默认”，依次把冲突对数调为 2、3，再将访问顺序改为 BA，比较前两行。点击“显示全部 16 步”可以逐步核对第 0 对分支。
